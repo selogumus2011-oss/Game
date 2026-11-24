@@ -200,7 +200,12 @@ export function loadConfig({ env = process.env, configPath, overrides = {} } = {
     cfg = merge(cfg, parsed);
   }
   if (env.TRADING_MODE) cfg.mode = env.TRADING_MODE.trim().toLowerCase();
-  if (env.BOT_CAPITAL) cfg.risk.capital = parseCapital(env.BOT_CAPITAL);
+  if (env.BOT_CAPITAL) {
+    // Keep a fixed exchange rate from the config file if the currency matches.
+    const fromEnv = parseCapital(env.BOT_CAPITAL);
+    const fileRate = cfg.risk.capital?.currency === fromEnv.currency ? cfg.risk.capital.fxRate : undefined;
+    cfg.risk.capital = fileRate != null ? { ...fromEnv, fxRate: fileRate } : fromEnv;
+  }
   cfg = merge(cfg, overrides);
 
   cfg.secrets = {

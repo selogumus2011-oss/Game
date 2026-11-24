@@ -50,3 +50,15 @@ test('a trading budget can be given in pounds', () => {
   assert.throws(() => load({}, { risk: { capital: { amount: -5, currency: 'GBP' } } }), /capital.amount/);
   assert.throws(() => load({}, { risk: { capital: { amount: 5, currency: 'pounds' } } }), /currency/);
 });
+
+test('BOT_CAPITAL keeps a fixed exchange rate from the config file', async () => {
+  const { writeFileSync, mkdtempSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const file = join(mkdtempSync(join(tmpdir(), 'nb-')), 'config.json');
+  writeFileSync(file, JSON.stringify({ risk: { capital: { amount: 50, currency: 'GBP', fxRate: 1.3 } } }));
+  const cfg = loadConfig({ env: { BOT_CAPITAL: '£100' }, configPath: file });
+  assert.deepEqual(cfg.risk.capital, { amount: 100, currency: 'GBP', fxRate: 1.3 });
+  const other = loadConfig({ env: { BOT_CAPITAL: '100 EUR' }, configPath: file });
+  assert.equal(other.risk.capital.fxRate, undefined, 'a rate for another currency is not reused');
+});

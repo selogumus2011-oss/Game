@@ -142,8 +142,13 @@ BOT_CAPITAL=£100
 The bot converts it to dollars at the broker's live rate once a day. Every
 position, the total it holds at once, and the daily loss limit are then sized
 from the budget, and the rest of the account is ignored. If the rate cannot be
-fetched, it stops trading rather than guess. Give the rate yourself with
-`risk.capital.fxRate` in `config.json` if that keeps happening.
+fetched, it stops trading rather than guess. Alpaca's free data plan does not
+include currency rates and answers "insufficient grants". In that case give the
+rate yourself in `config.json`, and update it now and then:
+
+```json
+{ "risk": { "capital": { "amount": 100, "currency": "GBP", "fxRate": 1.30 } } }
+```
 
 With £100, the default 10% position limit is about £10. That is less than one
 share of most large companies, so the bot buys **fractional shares**. The
